@@ -30,7 +30,8 @@
   </ThingDef>
 
   <ThingDef ParentName="Bed" Name="WoodBed">
-		<defName>WoodBed</defName>
+	  <thingClass>BamStructure.Building_CustomBed</thingClass>
+	  <defName>WoodBed</defName>
 		<label>bed</label>
 		<description>A cozy mattress and sheets on a wooden frame for resting.</description>
 		<graphicData>
@@ -45,10 +46,14 @@
 			<WoodLog>45</WoodLog>
 		</costList>
 		<uiOrder>2020</uiOrder>
+	  <comps>
+		  <li Class="BamStructure.CompProperties_CustomBed"></li>
+	  </comps>
     <modExtensions><li Class="BamStructure.CategoryIntegrator"/></modExtensions>
 	</ThingDef>
 
 	<ThingDef ParentName="DoubleBed" Name="WoodDoubleBed">
+		<thingClass>BamStructure.Building_CustomBed</thingClass>
 		<defName>WoodDoubleBed</defName>
 		<label>double bed</label>
 		<description>A simple double-wide wooden bed that fits two people.</description>
@@ -64,10 +69,14 @@
 			<WoodLog>85</WoodLog>
 		</costList>
 		<uiOrder>2020</uiOrder>
+		<comps>
+			<li Class="BamStructure.CompProperties_CustomBed"></li>
+		</comps>
     <modExtensions><li Class="BamStructure.CategoryIntegrator"/></modExtensions>
 	</ThingDef>
 
 	<ThingDef ParentName="BasicBedBase" Name="GoldRoyalBed">
+		<thingClass>BamStructure.Building_CustomBed</thingClass>
 		<defName>GoldRoyalBed</defName>
 		<label>royal bed</label>
 		<description>A luxurious gold-inlaid bed fit for the highborn. Very comfy and beautiful, it is a work of art in itself. Fits two.</description>
@@ -107,8 +116,11 @@
 		<building>
 			<paintable>true</paintable>
 		</building>
-    <modExtensions><li Class="BamStructure.CategoryIntegrator"/></modExtensions>
 		<uiOrder>2020</uiOrder>
+		<comps>
+			<li Class="BamStructure.CompProperties_CustomBed"></li>
+		</comps>
+    <modExtensions><li Class="BamStructure.CategoryIntegrator"/></modExtensions>
 	</ThingDef>
 
 

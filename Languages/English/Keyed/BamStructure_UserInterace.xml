@@ -2,8 +2,13 @@
 
 <LanguageData>
   <BamStructure_UseCategoryIntegration>Use BamStructure Category Integration (Restart Needed)</BamStructure_UseCategoryIntegration>
+  <BamStructure_UseRoofsOnRoofs>Use Roofs On Roofs (Restart Needed)</BamStructure_UseRoofsOnRoofs>
+  <BamStructure_UseTinyBuilder>Use TinyBuilder (Restart Needed)</BamStructure_UseTinyBuilder>
+  <BamStructure_UseCallToArms>Use Call To Arms Town Bell (Restart Needed)</BamStructure_UseCallToArms>
 
-  <BamStructure_Fan_Level_Desc>Wind Strength : {CurrentLevel}</BamStructure_Fan_Level_Desc>
+	<BamStructure_Use_Ownership_Color>Show Ownership Color</BamStructure_Use_Ownership_Color>
+
+	<BamStructure_Fan_Level_Desc>Wind Strength : {CurrentLevel}</BamStructure_Fan_Level_Desc>
 	<BamStructure_Fan_Button_Desc>Change to {NextLevel} (Current : {CurrentLevel})</BamStructure_Fan_Button_Desc>
 	<BamStructure_Fan_Gentle>Gentle</BamStructure_Fan_Gentle>
 	<BamStructure_Fan_Light>Light</BamStructure_Fan_Light>

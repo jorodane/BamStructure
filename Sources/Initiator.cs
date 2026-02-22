@@ -1,9 +1,10 @@
-﻿using RimWorld;
-using HarmonyLib;
-using Verse;
-using UnityEngine;
+﻿using HarmonyLib;
 using Microsoft.Win32;
+using RimWorld;
+using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
+using Verse;
 
 namespace RoofsOnRoofs
 {
@@ -139,19 +140,33 @@ namespace BamStructure
     public class BamStructureSettings : ModSettings
     {
         public string GetUseCategoryIntegrationString() => "BamStructure_UseCategoryIntegration".Translate();
+        public string GetUseRoofsOnRoofsString() => "BamStructure_UseRoofsOnRoofs".Translate();
+        public string GetUseTinyBuilderString() => "BamStructure_UseTinyBuilder".Translate();
+        public string GetUseCallToArmsString() => "BamStructure_UseCallToArms".Translate();
+        public string GetUseOwnershipColorForCustomBed() => "BamStructure_UseOwnershipColorForCustomBed".Translate();
         public string GetTrackPawnMovementForRoofVisibilityString() => "RoofsOnRoofs_TrackPawnMovementForRoofVisibility".Translate();
         public string GetTrackThingSelectForRoofVisibilityString() => "RoofsOnRoofs_TrackThingSelectForRoofVisibility".Translate();
 
-		public bool useCategoryIntegration = false;
-		public static bool trackPawnMovementForRoofVisibility = true;
+		public static bool useCategoryIntegration = false;
+		public static bool useRoofsOnRoofs = true;
+		public static bool useTinyBuilder = true;
+		public static bool useCallToArms = true;
+
+		public static bool trackPawnMovementForRoofVisibility = false;
+		public static bool TrackPawnMovementForRoofVisibility => useRoofsOnRoofs && trackPawnMovementForRoofVisibility;
+
 		public static bool trackThingSelectForRoofVisibility = false;
+		public static bool TrackThingSelectForRoofVisibility => useRoofsOnRoofs && trackThingSelectForRoofVisibility;
 
         public override void ExposeData()
         {
             base.ExposeData();
 
 			Scribe_Values.Look(ref useCategoryIntegration, "BamStructureCategoryIntegration", false);
-			Scribe_Values.Look(ref trackPawnMovementForRoofVisibility, "RoofsOnRoofsTrackPawnMovementForRoofVisibility", true);
+			Scribe_Values.Look(ref useRoofsOnRoofs, "BamStructureUseRoofsOnRoofs", true);
+			Scribe_Values.Look(ref useTinyBuilder, "BamStructureUseTinyBuilder", true);
+			Scribe_Values.Look(ref useCallToArms, "BamStructureUseCallToArms", true);
+			Scribe_Values.Look(ref trackPawnMovementForRoofVisibility, "RoofsOnRoofsTrackPawnMovementForRoofVisibility", false);
 			Scribe_Values.Look(ref trackThingSelectForRoofVisibility, "RoofsOnRoofsTrackThingSelectForRoofVisibility", false);
 		}
 
@@ -160,6 +175,11 @@ namespace BamStructure
 			var listing = new Listing_Standard();
 			listing.Begin(inRect);
 			listing.CheckboxLabeled(GetUseCategoryIntegrationString(), ref useCategoryIntegration);
+            listing.Label("");
+			listing.CheckboxLabeled(GetUseTinyBuilderString(), ref useTinyBuilder);
+			//listing.CheckboxLabeled(GetUseCallToArmsString(), ref useCallToArms);
+            listing.Label("");
+			listing.CheckboxLabeled(GetUseRoofsOnRoofsString(), ref useRoofsOnRoofs);
 			listing.CheckboxLabeled(GetTrackPawnMovementForRoofVisibilityString(), ref trackPawnMovementForRoofVisibility);
 			listing.CheckboxLabeled(GetTrackThingSelectForRoofVisibilityString(), ref trackThingSelectForRoofVisibility);
 			listing.End();
@@ -168,8 +188,6 @@ namespace BamStructure
 
     public class BamStructureMod : Mod
     {
-        public string GetLevelDescriptionString(int level) => "MVS_Fan_Level_Desc".Translate();
-
         public static BamStructureSettings Settings;
 
         public BamStructureMod(ModContentPack content) : base(content)
@@ -178,14 +196,22 @@ namespace BamStructure
 
 			LongEventHandler.ExecuteWhenFinished(() =>
 			{
-				if(!Settings.useCategoryIntegration)
+                List<DesignationCategoryDef> RemoveCategories = new List<DesignationCategoryDef>();
+
+                if (!BamStructureSettings.useCategoryIntegration) RemoveCategories.Add(BamStructureDefs.Designation_BamStructure);
+                if (!BamStructureSettings.useRoofsOnRoofs) RemoveCategories.Add(BamStructureDefs.DesignationCategory_Roofs);
+                if (!BamStructureSettings.useTinyBuilder) RemoveCategories.Add(BamStructureDefs.TinyBuildings);
+
+                if(RemoveCategories.Count > 0)
 				{ 
 					var removeMethod = typeof(DefDatabase<DesignationCategoryDef>).GetMethod("Remove", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-					if (removeMethod != null)
-					{
-						removeMethod?.Invoke(null, new object[] { BamStructureDefs.Designation_BamStructure });
-					}
-				}
+                    object[] targetArray = new object[1];
+                    foreach (DesignationCategoryDef currentCategory in RemoveCategories)
+                    {
+                        targetArray[0] = currentCategory;
+                        if (removeMethod != null) removeMethod?.Invoke(null, targetArray);
+                    }
+                }
 			});
 		}
 		public override string SettingsCategory() => "BamStructure";
@@ -201,10 +227,26 @@ namespace BamStructure
 		public override void ResolveReferences(Def parentDef)
 		{
 			base.ResolveReferences(parentDef);
-			if(BamStructureMod.Settings.useCategoryIntegration && parentDef is BuildableDef asBuildable)
-			{
-				asBuildable.designationCategory = BamStructureDefs.Designation_BamStructure;
-			}
+
+            BuildableDef asBuildable = parentDef as BuildableDef;
+
+            if (asBuildable != null)
+            {
+                DesignationCategoryDef originCategory = asBuildable.designationCategory;
+                if(!BamStructureSettings.useRoofsOnRoofs && originCategory == BamStructureDefs.DesignationCategory_Roofs)
+                {
+                    asBuildable.designationCategory = null;
+                }
+                else if(!BamStructureSettings.useTinyBuilder && originCategory == BamStructureDefs.TinyBuildings)
+                {
+                    asBuildable.designationCategory = null;
+                }
+                else if (BamStructureSettings.useCategoryIntegration)
+                {
+                    asBuildable.designationCategory = BamStructureDefs.Designation_BamStructure;
+                }
+            }
+
 		}
 	}
 	
@@ -224,6 +266,8 @@ namespace BamStructure
         public static FleckDef Fleck_Dart_Green;
 
 		public static DesignationCategoryDef Designation_BamStructure;
+		public static DesignationCategoryDef DesignationCategory_Roofs;
+		public static DesignationCategoryDef TinyBuildings;
     }
 
     public class Graphic_Multi_Clamped : Graphic_Multi
@@ -241,4 +285,59 @@ namespace BamStructure
             MatNorth.mainTexture.filterMode = FilterMode.Point;
         }
     }
+
+    public class Building_CustomBed : Building_Bed
+    {
+        bool useOwnershipColor = false;
+        public bool GetUseOwnershipColor() => useOwnershipColor;
+
+        public override Color DrawColorTwo => GetUseOwnershipColor() ? base.DrawColorTwo : Color.white;
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref useOwnershipColor, "OwnershipColor", false, true);
+        }
+
+        public void ToggleOwnershipColor()
+        {
+            useOwnershipColor = !useOwnershipColor;
+            Notify_ColorChanged();
+        }
+    }
+    public class CompProperties_CustomBed : CompProperties { public CompProperties_CustomBed() {compClass = typeof(CompCustomBed);}}
+
+    public class CompCustomBed : ThingComp
+    {
+        public CompProperties_CustomBed Props => (CompProperties_CustomBed)props;
+        public Building_CustomBed Parent => parent as Building_CustomBed;// parent.HasComp<CompCustomBed>() ? (Building_CustomBed)parent : null;
+        public bool GetUseOwnershipColor() => Parent?.GetUseOwnershipColor() ?? false;
+
+
+        public Command_Toggle GetColorToggleButon()
+        {
+            Command_Toggle result = new Command_Toggle()
+            {
+                defaultLabel = "BamStructure_Use_Ownership_Color".Translate(),
+                icon = ContentFinder<Texture2D>.Get("UI/Commands/Paint_Bed", true),
+                groupKey = 4000,
+                isActive = GetUseOwnershipColor,
+                toggleAction = ToggleOwnershipColor
+            };
+
+            return result;
+        }
+
+        public void ToggleOwnershipColor()
+        {
+            Parent?.ToggleOwnershipColor();
+        }
+
+
+        public override IEnumerable<Gizmo> CompGetGizmosExtra()
+        {
+            if(Parent != null) yield return GetColorToggleButon();
+        }
+    }
+
 }

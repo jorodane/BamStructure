@@ -3,7 +3,12 @@
 <LanguageData>
 	
 	<BamStructure_UseCategoryIntegration>밤스트럭쳐 통합 카테고리 사용 (재시작 필요)</BamStructure_UseCategoryIntegration>
-  
+	<BamStructure_UseRoofsOnRoofs>Roofs On Roofs 지붕 기능 사용 (재시작 필요)</BamStructure_UseRoofsOnRoofs>
+	<BamStructure_UseTinyBuilder>TinyBuilder 작은 장식물 기능 사용 (재시작 필요)</BamStructure_UseTinyBuilder>
+	<BamStructure_UseCallToArms>Call To Arms 타운벨 기능 사용 (재시작 필요)</BamStructure_UseCallToArms>
+	
+	<BamStructure_Use_Ownership_Color>소유자 색상 표시</BamStructure_Use_Ownership_Color>
+	
 	<BamStructure_Fan_Level_Desc>바람 세기 : {CurrentLevel}</BamStructure_Fan_Level_Desc>
 	<BamStructure_Fan_Button_Desc>{NextLevel}으로 변경 (현재 : {CurrentLevel})</BamStructure_Fan_Button_Desc>
 	<BamStructure_Fan_Gentle>미풍</BamStructure_Fan_Gentle>
