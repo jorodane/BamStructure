@@ -8,8 +8,9 @@ namespace BamStructure
 {
     public class JobDriver_PlayDarts : JobDriver
     {
-        private const int ThrowSpeed = 24;
-        private const int ThrowInterval = 180;
+        const int ThrowSpeed = 24;
+        const int ThrowInterval = 180;
+        const int PlayDuration = 2500;
         TargetIndex BoardIndex => TargetIndex.A;
         FleckDef dart;
 
@@ -22,22 +23,37 @@ namespace BamStructure
             yield return Toils_Goto.GotoCell(TargetIndex.B, PathEndMode.OnCell);
 
             dart = GetDartFromIndex(Rand.Range(0,4)); //DefDatabase<FleckDef>.GetNamed("Fleck_Dart");
-            Toil play = new Toil()
+            Toil play = new Toil
             {
                 socialMode = RandomSocialMode.SuperActive,
                 handlingFacing = true,
-                defaultCompleteMode = ToilCompleteMode.Never
+                defaultCompleteMode = ToilCompleteMode.Delay,
+                defaultDuration = PlayDuration
             };
+
             play.initAction = () =>
             {
                 pawn.pather.StopDead();
                 pawn.rotationTracker.FaceTarget(board);
             };
+
             play.tickAction = () =>
             {
                 if (pawn.IsHashIntervalTick(ThrowInterval)) ThrowDartFleck(pawn, board);
-                if (pawn.IsHashIntervalTick(60) && JoyUtility.JoyTickCheckEnd(pawn, 60, JoyTickFullJoyAction.EndJob, 1f, board)) { EndJobWith(JobCondition.Succeeded); return; }
+
+                if (pawn.IsHashIntervalTick(60) && JoyUtility.JoyTickCheckEnd(pawn, 60, JoyTickFullJoyAction.EndJob, 1f, board))
+                {
+                    EndJobWith(JobCondition.Succeeded);
+                    return;
+                }
             };
+
+            play.AddFailCondition(() =>
+            {
+                Need_Food food = pawn.needs?.food;
+                return (food != null && food.CurCategory >= HungerCategory.UrgentlyHungry);
+            });
+
             yield return play;
         }
 

@@ -115,6 +115,8 @@
 		<constructionSkillPrerequisite>8</constructionSkillPrerequisite>
 		<building>
 			<paintable>true</paintable>
+			<bed_showSleeperBody>False</bed_showSleeperBody>
+			<bed_defaultMedical>False</bed_defaultMedical>
 		</building>
 		<uiOrder>2020</uiOrder>
 		<comps>

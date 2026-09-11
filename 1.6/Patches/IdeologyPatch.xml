@@ -115,4 +115,22 @@
 			</value>
 		</match>
 	</Operation>
+
+	<Operation Class="PatchOperationFindMod">
+		<mods>
+			<li>Royalty</li>
+			<li>Ideology</li>
+		</mods>
+		<match Class="PatchOperationReplace">
+			<xpath>//RoyalTitleDef/bedroomRequirements/li[@Class="RoomRequirement_Thing" and thingDef="EndTable"]</xpath>
+			<value>
+				<li Class="RoomRequirement_ThingAnyOf">
+					<things>
+						<li>EndTable</li>
+						<li>EndStylingStation</li>
+					</things>
+				</li>
+			</value>
+		</match>
+	</Operation>
 </Patch>

@@ -29,19 +29,18 @@ namespace BamStructure
     [HarmonyPatch(typeof(ListerThings), nameof(ListerThings.ThingsMatching))]
     public class Patch_ListerThings_ThingsMatching_BamStructure
     {
-        static void Postfix(ListerThings __instance, ThingRequest req, ref List<Thing> __result)
-        { 
-            if (req.singleDef == ThingDefOf.StylingStation)
-            {
-                if(__result == null || __result.Count == 0) __result = new List<Thing>();
-                List<Thing> modStylingStations = __instance.AllThings.FindAll((currentThing) =>
-                {
-                    return currentThing?.def?.thingClass == typeof(Building_StylingStation);
-                });
+        static void Postfix(ListerThings __instance,ThingRequest req, ref List<Thing> __result)
+        {
+            if (req.singleDef != ThingDefOf.StylingStation)
+                return;
 
-                __result.AddRange(modStylingStations);
-                __result = __result.Distinct().ToList();
+            List<Thing> result = __result != null? new List<Thing>(__result): new List<Thing>();
+
+            foreach (Thing thing in __instance.AllThings)
+            {
+                if (thing?.def?.thingClass == typeof(Building_StylingStation) && !result.Contains(thing)) {result.Add(thing);}
             }
+            __result = result;
         }
     }
 }
