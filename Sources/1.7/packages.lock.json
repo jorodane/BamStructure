@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Krafs.Rimworld.Ref": {
+        "type": "Direct",
+        "requested": "[1.7.5028, 1.7.5028]",
+        "resolved": "1.7.5028",
+        "contentHash": "YklSfWRY1U3Un/NameHAounyvdBp3Pvgo9d50iwgHxfd8Tiuxt1pu8bOsEiDD6omOmewYkYxbgCyUbCRFo1TCQ=="
+      },
+      "Lib.Harmony.Ref": {
+        "type": "Direct",
+        "requested": "[3.0.0-rc.7, 3.0.0-rc.7]",
+        "resolved": "3.0.0-rc.7",
+        "contentHash": "kP0kouGVswTJ0dHWI+8LPXrSdjzsp5peAGDJ7d/dH9CjN26Nnq3bQ8YsFeeEd16VmH2x41elzcn2HQlsYKKHWw=="
+      }
+    }
+  }
+}

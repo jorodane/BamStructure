@@ -72,7 +72,7 @@ namespace TinyBuilder
 		static TinyBuilderHarmonyInit()
 		{
 			Harmony harmony = new Harmony("TinyBuilder.TinyPlace");
-			harmony.PatchAll();
+			harmony.PatchAll(typeof(TinyBuilderHarmonyInit).Assembly);
 		}
 	}
 
